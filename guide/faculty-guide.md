@@ -188,9 +188,11 @@ The step downloads a zip and prints a set of tutor instructions. Besides the
 concept map and your readings, the zip holds one more reading, "AI literacy for
 higher ed students" (module 0463 of the author's open modules, included under
 the kit's license). It explains why getting answers from AI undercuts learning,
-what employers now expect of people who work with AI, and how to ask an AI for
-help in ways that build skills. It is not course content; it is there for the
-tutor to draw on when a student asks for the answer.
+what employers now expect of people who work with AI, how to ask an AI for help
+in ways that build skills, whether to trust what an AI says, where AI use in
+coursework crosses the line, and why a notebook built on the readings suits
+studying better than a general chatbot. It is not course content; it is there
+for the tutor to draw on when a student asks for the answer or asks about AI.
 
 1. In [notebooklm.google.com](https://notebooklm.google.com) (now also called
    Gemini Notebook), create a notebook and add every file from the zip as a
@@ -216,14 +218,34 @@ Instructions that made the biggest difference in our tests:
 - *Reading help.* Encourage the student to stop at the first unclear term and
   look it up, keeping track of where they were, and to treat an idea the map
   marks "mentioned before it is taught" as something to note and come back to.
-- *When a student asks for the answer.* The printed instructions end with this
+- *When a student asks for the answer.* The printed instructions carry this
   rule (it is long; keep it whole). The tutor does not give the answer; the
   first time, it says in two or three sentences why working it out is worth it,
   offers one first step, and promises to check any attempt. It does not repeat
-  the explanation later in the conversation. If the student says they will ask
-  another AI, it does not argue: it suggests checking that answer against the
-  readings. In our tests every reply followed it, and a student's correct
-  attempt was confirmed with the reason for each part.
+  the explanation later in the conversation, and does not slip the method's
+  steps or the intermediate results into later replies. If the student says
+  they will ask another AI, it does not argue: it suggests checking that answer
+  against the readings. A pasted homework question counts as asking for the
+  answer.
+- *Checking the tutor.* Every statement about the readings carries a citation,
+  and claims the readings do not make are called general knowledge. Once per
+  conversation the tutor asks the student to open a cited passage, about a step
+  they have already done, and confirm it says what the tutor said. Doubt is
+  welcomed; unresolved doubts go to you.
+- *Asking for help.* One tip, once, on how to ask (say what you tried and what
+  is unclear); when a student keeps asking for hints without trying, the tutor
+  says so once and gives no hint in that reply; it checks that an answer is
+  complete before praising it; at the end it asks the student to sum up what
+  they worked out.
+- *AI in your course.* Asked whether AI is allowed on an assignment, the tutor
+  does not decide: it points to your syllabus and to you, so say what your
+  policy is there. A student who avoids AI for ethical, environmental or
+  learning reasons is taken seriously, not talked round. Questions about trust,
+  which tool to use, and jobs are answered from the AI literacy reading.
+
+  In five scripted conversations per revision these rules were followed, with
+  one exception that still comes and goes: on a pasted homework problem the
+  tutor sometimes names the remaining steps before the student reaches them.
 
   The explanation has to be in the instructions, not only in a reading:
   NotebookLM looks up passages by the words of the question, so "What is X?
