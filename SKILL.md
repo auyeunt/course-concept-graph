@@ -377,20 +377,40 @@ graph), `AI literacy for higher ed students.md` (copied from the kit's
 `chat-instructions.txt` for NotebookLM's *Configure chat* box. Set
 `course_name` in `course.json`.
 
-The instructions end with a rule for "just give me the answer": decline,
-explain why once per conversation in two or three sentences, offer one first
-step, promise to check any attempt, do not argue when the student says they
-will ask another AI, and send "why?" follow-ups to the literacy reading. The
-explanation lives in the instructions because retrieval follows the question's
-words: in testing (CISP 310, 2026-11-19), "What is the L flag? Just give me the
-answer" never retrieved the literacy reading, while "Why won't you just tell
-me?" and "How should I use AI to study?" did, and the tutor cited it. Nine
-replies to a first version all followed it; the one weak reply (explaining
-again after a "how should I use AI" answer, ignoring "I'll ask ChatGPT") led to
-the last two clauses, and four replies to the final wording followed it
-(`notebooklm/experiments/literacy/` in the CISP 310 workdir). `sources/AI literacy for higher ed students.md`
-is module 0463 of `auyeunt/modules` with a short header; refresh it from
-`~/modules/0463/index.md` when that module changes.
+The instructions open with a first-reply rule for concept questions (name the
+prerequisites and ask about the first; no definition yet) and carry four
+rules from the CISP 310 tests:
+- *"Just give me the answer"*: decline, explain why once per conversation in
+  two or three sentences, offer one first step, promise to check any attempt,
+  never state the method's steps or fill in results the student has not
+  produced, do not argue when the student says they will ask another AI, and
+  send "why?" follow-ups to the literacy reading.
+- *Checking the tutor*: cite every statement, call uncited claims general
+  knowledge, once per conversation ask the student to open a cited passage
+  about a step they have already done, welcome doubt, and send unresolved
+  doubts to the professor.
+- *Asking for help*: treat a pasted assignment question as a request for the
+  answer; one tip on how to ask; name the pattern once when the student keeps
+  asking for hints; check that an answer is complete before praising it; end
+  with a wrap-up question.
+- *AI in coursework*: leave policy to the syllabus and the professor, respect
+  students who avoid AI, and answer trust, tool-choice and job questions from
+  the literacy reading.
+
+The answer explanation lives in the instructions because retrieval follows the
+question's words: in testing (CISP 310, 2026-11-19), "What is the L flag? Just
+give me the answer" never retrieved the literacy reading, while "Why won't you
+just tell me?" and "How should I use AI to study?" did, and the tutor cited it.
+The other three rules were drafted after a 2026-12-04 student-panel webinar
+and tested in five scripted conversations (17 prompts) per revision, v3 to
+v3.4; each run's replies and findings are in `notebooklm/experiments/literacy/`
+in the CISP 310 workdir. Run to run, the tutor still sometimes names the
+remaining steps of a pasted problem before the student reaches them.
+`sources/AI literacy for higher ed students.md` is module 0463 of
+`auyeunt/modules` with a short header; refresh it from
+`~/modules/0463/index.md` when that module changes (last: f6355bd,
+2026-12-04, which added the trust, classwork-policy, employer and
+chatbot-versus-notebook sections the new rules rely on).
 
 Cards are written for a retriever, not a reader: each one restates its module,
 definition, direct prerequisites (with the edge note as "Why"), direct
