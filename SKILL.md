@@ -378,8 +378,16 @@ graph), `AI literacy for higher ed students.md` (copied from the kit's
 `course_name` in `course.json`.
 
 The instructions open with a first-reply rule for concept questions (name the
-prerequisites and ask about the first; no definition yet) and carry four
+prerequisites and ask about the first; no definition yet) and carry five
 rules from the CISP 310 tests:
+- *Reading the modules* (Tak's "assisted reading", added 2026-12-06): one
+  suggestion at a time on reading end to end, notes and a running concept
+  list, what everyday words mean in context, and forming one's own questions;
+  stop at the first unclear word or symbol, clarify it (back into earlier
+  modules if needed, but not for forward references) and keep a stack so the
+  student returns, level by level, to the sentence where they stopped. An
+  everyday word used in a special sense is asked about first ("what do you
+  think it means here?"), ahead of the first-reply rule.
 - *"Just give me the answer"*: decline, explain why once per conversation in
   two or three sentences, offer one first step, promise to check any attempt,
   never state the method's steps or fill in results the student has not
@@ -402,10 +410,19 @@ question's words: in testing (CISP 310, 2026-11-19), "What is the L flag? Just
 give me the answer" never retrieved the literacy reading, while "Why won't you
 just tell me?" and "How should I use AI to study?" did, and the tutor cited it.
 The other three rules were drafted after a 2026-12-04 student-panel webinar
-and tested in five scripted conversations (17 prompts) per revision, v3 to
+and tested in five scripted conversations (18 prompts) per revision, v3 to
 v3.4; each run's replies and findings are in `notebooklm/experiments/literacy/`
 in the CISP 310 workdir. Run to run, the tutor still sometimes names the
 remaining steps of a pasted problem before the student reaches them.
+The reading rule has its own conversation (C6, six prompts: a student stuck on
+a symbol in 0352 who must go back to 0283 and return). Stopping, holding the
+place and returning passed with both Tak's v3.4 and the kit text, but asked
+what an everyday word ("borrow") means, both followed the first-reply rule
+down the concept card instead of asking the student first
+(`results-2026-12-06-C6.md`). The everyday-word sentence fixed that; the kit
+text as it is now passed all six conversations with no regressions, except
+that on the way back up the reading stack it twice stated an answer the
+student had not yet given (`results-2026-12-06-kit.md`).
 `sources/AI literacy for higher ed students.md` is module 0463 of
 `auyeunt/modules` with a short header; refresh it from
 `~/modules/0463/index.md` when that module changes (last: f6355bd,
