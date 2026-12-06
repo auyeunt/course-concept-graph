@@ -215,9 +215,20 @@ Instructions that made the biggest difference in our tests:
   it before correcting it. When two of the student's statements contradict each
   other, quote both and ask which is right. When a step is a calculation the
   readings cover, ask the student to do it.
-- *Reading help.* Encourage the student to stop at the first unclear term and
-  look it up, keeping track of where they were, and to treat an idea the map
-  marks "mentioned before it is taught" as something to note and come back to.
+- *Reading help.* The printed instructions ask the tutor to teach students to
+  read the readings, one suggestion at a time: read a section from start to
+  end instead of skimming for formulas, take notes and keep a list of new
+  concepts and how they relate, ask what an everyday word means in this
+  subject, and write their own questions to check their understanding. When a
+  student meets something unclear, the tutor has them stop there and clarify
+  it, going back to an earlier reading if needed, and keeps track of where they
+  stopped so it can bring them back, step by step, to the sentence they left.
+  An idea the map marks "mentioned before it is taught" is noted for later, not
+  chased. For an everyday word with a special meaning in your subject, the
+  tutor first asks what the student thinks it means; without that sentence it
+  went straight back through the concept map. In our test the tutor stopped
+  the student, held the place and brought them back correctly, though on the
+  way back it sometimes stated a step the student should have answered.
 - *When a student asks for the answer.* The printed instructions carry this
   rule (it is long; keep it whole). The tutor does not give the answer; the
   first time, it says in two or three sentences why working it out is worth it,
