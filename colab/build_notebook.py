@@ -20,18 +20,38 @@ This notebook turns your course readings into:
    ideas a concept rests on, instead of handing them answers.
 
 You do not need to write code. Each step below is a box: fill in the form if it
-has one, then press its ▶ button (or click in it and press Shift+Enter). Run the
-steps in order. You can stop after any step and come back later: your work is
-saved in your Google Drive.
+has one, then press the ▶ button at the box's top left (or click in the box and
+press Shift+Enter). Wait for each box to finish before going on: the ▶ turns
+into a spinning circle while it runs and back into ▶ when it is done, with its
+messages printed under the box. Run the steps in order. Where a step offers
+two ways of doing the same thing, its text says **Either A … Or B** and its
+boxes are labelled A and B: do only one of them. You can stop after any step
+and come back later: your work is saved in your Google Drive.
 
 The [faculty guide](https://github.com/auyeunt/course-concept-graph/blob/main/guide/faculty-guide.md) explains what each
 step does and what to check. Kit, license and source: [github.com/auyeunt/course-concept-graph](https://github.com/auyeunt/course-concept-graph)."""),
+
+(MD, """## Step 1 · Set up your project
+
+1. In the box below, type a short name for your course in **COURSE_NAME**.
+   Leave the other two settings as they are.
+2. Press the ▶ button at the top left of the box.
+3. Colab warns that the notebook was not authored by Google (it says this
+   about every notebook from GitHub): choose **Run anyway**.
+4. Allow access to your Google Drive: choose **Connect to Google Drive**, then
+   in the window that opens choose your Google account and allow every access
+   it asks for (if it lists items to tick, tick them all), then **Continue**.
+   This is how your work is saved between sessions.
+5. Wait until the box prints **Put your readings in: …** (about a minute the
+   first time). Then go on to Step 2.
+
+When you come back another day, run this box again first."""),
 
 (CODE, """#@title Step 1 · Set up your project { display-mode: "form" }
 #@markdown Give your course a short name. It becomes a folder in your Google Drive
 #@markdown (My Drive › Concept graph › *name*), where every step saves its work.
 COURSE_NAME = "My course"  #@param {type:"string"}
-#@markdown Keep your work in Google Drive (recommended), or only for this session.
+#@markdown Choose one: keep your work in Google Drive (recommended), or only for this session.
 SAVE_IN = "Google Drive"  #@param ["Google Drive", "This session only (lost when you close it)"]
 #@markdown Where the kit comes from. Leave as is unless told otherwise.
 KIT = "https://github.com/auyeunt/course-concept-graph"  #@param {type:"string"}
@@ -65,24 +85,67 @@ p.setup(COURSE_NAME)"""),
 
 (MD, """## Step 2 · Add your readings
 
-Put your readings in the **readings** folder Step 1 printed (open Google Drive
-in another tab: My Drive › Concept graph › *your course* › readings), or tick
-the box below to upload them from your computer.
+Two choices here, each **Either A or B**.
+
+**First, how to get the files in.** One way is enough.
+
+- **Either A: Google Drive.** Open Google Drive in another tab, go to My Drive
+  › Concept graph › *your course* › readings, and use **New › File upload** or
+  **New › Folder upload**.
+- **Or B: the upload box.** Tick UPLOAD_FROM_MY_COMPUTER in the box below; when
+  you press ▶ it asks for the files (files only, not folders).
+
+What to upload:
 
 - **Formats:** Word (.docx), PDF, Markdown (.md), plain text (.txt), web pages
-  (.html), OpenDocument (.odt). For a Google Doc, use File › Download ›
-  Microsoft Word first. Scanned PDFs (pictures of pages) do not work.
-- **Order matters.** Students meet the readings in the order of their file
-  names, so number them: `01 Introduction.docx`, `02 Cells.pdf`, …
-- **Units (optional):** put each unit's readings in a subfolder (`01 Unit
-  one/`, `02 Unit two/`); the subfolders are ordered by name too.
+  (.html), OpenDocument (.odt). Scanned PDFs (pictures of pages) do not work.
+- **Google Docs cannot be read.** For a Google Doc, use File › Download ›
+  Microsoft Word first. Google Drive may also turn your Word and text files
+  into Google Docs as you upload them. To stop it: in Google Drive, the gear
+  icon › **Settings** › General › Uploads, untick **Convert uploads to Google
+  Docs editor format** (before uploading; files already converted must be
+  uploaded again). Step 2 names any Google Doc it finds.
 - **One reading per file**, about the size of a chapter section or a lesson.
   Very long files (a whole textbook) give poor results; split them first.
 
-You can run this step again after adding or renaming files. A reading keeps its
-id (m01, m02, …) as long as its file name stays the same."""),
+**Second, how to give the teaching order.** Students meet the readings in this
+order, so it matters. Use A or B, not both: once the list file of B exists,
+file names and subfolders no longer set the order.
+
+- **Either A: by file name.** Number the files: `01 Introduction.docx`,
+  `02 Cells.pdf`, … For units (optional), put each unit's readings in a
+  subfolder (`01 Unit one/`, `02 Unit two/`); subfolders are ordered by name
+  too.
+- **Or B: by a list**, for readings you cannot rename, for example because
+  each reading is a folder (an `index.md` with its pictures) and the readings
+  link to each other by folder name. Upload them as they are and add a
+  plain-text file named `reading order.txt` to the readings folder. List the
+  readings in teaching order, one per line, by folder or file name; a line
+  starting with `#` starts a unit and names it:
+
+  ```
+  # Numbers and gates
+  0281
+  0282
+  0283
+  # The processor
+  0383
+  ```
+
+  Only the readings on the list are used, so the folder can hold others. A
+  folder counts as one reading: its `index.md` (or `README.md`, or its only
+  readable file); its pictures are ignored.
+
+Each reading is titled from the `title:` line at the top of a Markdown file,
+or its first heading, or else its file name.
+
+Press ▶. The step lists each reading with its id (m01, m02, …), word count and
+title, in teaching order. Check the list before going on. You can run this
+step again after adding or renaming files; a reading keeps its id as long as
+its name stays the same."""),
 
 (CODE, """#@title Step 2 · Import the readings { display-mode: "form" }
+#@markdown Leave unticked for A (files already in Google Drive); tick for B (upload from your computer).
 UPLOAD_FROM_MY_COMPUTER = False  #@param {type:"boolean"}
 if UPLOAD_FROM_MY_COMPUTER:
     from google.colab import files
@@ -96,44 +159,52 @@ A Gemini model reads one reading at a time, in your teaching order, and lists
 the concepts it teaches and what each builds on. Every quote it gives is checked
 word for word against your text; anything that does not check out is rejected.
 
-**Automatic** (below) uses the Gemini model built into Colab. It is fast and
-needs nothing from you, but it is a "Flash" model that finds fewer connections
-than the Gemini app's *Thinking* model.
+**Either A or B, not both:** a reading done one way is not done again the
+other way.
 
-**By hand** (the two boxes after it) uses the Gemini app instead: you download a
-packet, attach it in a Gemini chat, and bring the answer back. Slower, more
-thorough. You can mix the two: automatic for most readings, by hand for the
-hardest ones."""),
+- **Either A: automatic** (the next box) uses the Gemini model built into
+  Colab. It is fast and needs nothing from you, but it is a "Flash" model that
+  finds fewer connections than the Gemini app's *Thinking* model. It does every
+  reading that has no concepts yet, then prints "Done: all … readings have
+  concepts": go straight to *Look at the concepts found so far*.
+- **Or B: by hand** (the two boxes after it) uses the Gemini app instead: you
+  download a packet, attach it in a Gemini chat, and bring the answer back.
+  Slower, more thorough. Run part 1, then part 2, then part 1 again, once per
+  reading, until part 1 says there is nothing left.
 
-(CODE, """#@title Step 3 · Automatic { display-mode: "form" }
+To switch partway (by hand for the hardest readings), remember that both take
+the next reading in teaching order: set HOW_MANY in box A to stop just before
+a hard reading, do that one with B, and so on."""),
+
+(CODE, """#@title Step 3 · Either A: automatic (skip the two By hand boxes) { display-mode: "form" }
 MODEL = "google/gemini-3.8-flash"  #@param ["google/gemini-3.8-flash", "google/gemini-3.6-flash", "google/gemini-3.5-flash-lite"]
 #@markdown How many readings to do now (0 = all that are left).
 HOW_MANY = 0  #@param {type:"integer"}
 p.extract(kit.colab_ask(MODEL), limit=HOW_MANY or None)"""),
 
-(CODE, """#@title Step 3 · By hand, part A: get the next packet { display-mode: "form" }
+(CODE, """#@title Step 3 · Or B: by hand, part 1: get the next packet { display-mode: "form" }
 #@markdown Downloads the packet for the next reading. Then, in
 #@markdown [gemini.google.com](https://gemini.google.com): new chat, choose the
 #@markdown *Thinking* model, attach the file with **+**, and send:
 #@markdown *The attached file is a task packet. Read all of it and follow its instructions exactly.*
 #@markdown When it answers, use **Download** on the table it gives (the ⤓ icon on
-#@markdown the code box), then run part B.
+#@markdown the code box), then run part 2.
 from google.colab import files
 nxt = p.next_extract_packet()
 if nxt is None:
-    print("All readings have concepts.")
+    print(p.nothing_to_extract())
 else:
     current_reading, packet = nxt
     print(f"Packet for reading {current_reading}: {packet.name}")
     files.download(str(packet))"""),
 
-(CODE, """#@title Step 3 · By hand, part B: bring back Gemini's answer { display-mode: "form" }
+(CODE, """#@title Step 3 · Or B: by hand, part 2: bring back Gemini's answer { display-mode: "form" }
 #@markdown Choose the file you downloaded from Gemini (any name is fine).
 from google.colab import files
 up = files.upload()
 for name, data in up.items():
     p.apply_extract_reply(current_reading, data.decode("utf-8", "replace"))
-print("Now run part A again for the next reading.")"""),
+print("Now run part 1 again for the next reading.")"""),
 
 (CODE, """#@title Look at the concepts found so far { display-mode: "form" }
 #@markdown Read this list before going on: the later steps check the connections
@@ -160,13 +231,20 @@ or an example). Connections that add nothing, because a path at least as
 strong already links the two concepts, are removed and logged.
 
 This step is also where the kit looks for **ideas used before they are taught**.
-Expect a few; they are the most useful thing it finds."""),
+Expect a few; they are the most useful thing it finds.
 
-(CODE, """#@title Step 4 · Automatic { display-mode: "form" }
+As in Step 3, **Either A or B, not both**:
+
+- **Either A: automatic** (the next box) does all of it with Colab's Gemini.
+  If it stops on a reading whose answer had no table, run it again.
+- **Or B: by hand** (the box after it) takes packets to the Gemini app in two
+  rounds, review then grade, then finishes; its form explains the order."""),
+
+(CODE, """#@title Step 4 · Either A: automatic (skip the By hand box) { display-mode: "form" }
 MODEL = "google/gemini-3.8-flash"  #@param ["google/gemini-3.8-flash", "google/gemini-3.6-flash", "google/gemini-3.5-flash-lite"]
 p.audit(kit.colab_ask(MODEL))"""),
 
-(CODE, """#@title Step 4 · By hand { display-mode: "form" }
+(CODE, """#@title Step 4 · Or B: by hand { display-mode: "form" }
 #@markdown Two rounds: STAGE = review, then STAGE = grade. Each round:
 #@markdown 1. Run with ACTION = get packets: a zip of packets downloads.
 #@markdown 2. Give each packet to Gemini as in Step 3, and save each answer with
@@ -209,8 +287,8 @@ tools suit studying. In
 Notebook):
 
 1. Create a notebook and add every file from the zip as a source.
-2. Open **Configure chat** and paste the tutor instructions printed below
-   (or your own; see the faculty guide).
+2. Open **Configure chat** and paste the tutor instructions printed below,
+   as they are or adjusted to your course (see the faculty guide).
 3. Try it yourself as a student before sharing it: ask "What is …?" about a
    concept from the middle of the course, then ask it to just give you the
    answer.
