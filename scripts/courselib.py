@@ -81,6 +81,24 @@ def prompt(name, **kw):
     return text
 
 
+def _pipe_to_tabs(lines, first):
+    """A Markdown pipe table whose header starts with `first`, as tab-separated
+    lines (some models answer with one instead of TSV); None if there is none."""
+    for i, l in enumerate(lines):
+        cells = [c.strip() for c in l.strip().strip("|").split("|")]
+        if l.lstrip().startswith("|") and cells and cells[0].strip("`* ") == first:
+            out = []
+            for r in lines[i:]:
+                if not r.lstrip().startswith("|"):
+                    break
+                c = [x.strip() for x in r.strip().strip("|").split("|")]
+                if all(re.fullmatch(r":?-{2,}:?", x) for x in c if x):
+                    continue
+                out.append("\t".join(x.strip("`") for x in c))
+            return out
+    return None
+
+
 def read_table(path, first, raw=False):
     """Rows of a TSV table whose header starts with column `first`. Accepts a
     plain TSV file, or a model's whole reply saved as-is (the table inside a
@@ -91,9 +109,19 @@ def read_table(path, first, raw=False):
     if not path.exists():
         return []
     text = path.read_text().replace("\r\n", "\n")
-    blocks = re.findall(r"```[^\n]*\n(.*?)```", text, re.S) or [text]
+    blocks = re.findall(r"```[^\n]*\n(.*?)```", text, re.S) + [text]
     for b in blocks:
         lines = [l for l in b.split("\n") if l.strip()]
+        lines = _pipe_to_tabs(lines, first) or lines
+        if b is text:  # not fenced: the table is the run of tabbed lines from its header
+            i = next((i for i, l in enumerate(lines)
+                      if l.split("\t")[0].strip() == first and "\t" in l), None)
+            if i is None:
+                continue
+            j = i + 1
+            while j < len(lines) and "\t" in lines[j]:
+                j += 1
+            lines = lines[i:j]
         if lines and lines[0].split("\t")[0].strip() == first and "\t" in lines[0]:
             head = [h.strip() for h in lines[0].split("\t")]
             if raw:

@@ -22,6 +22,9 @@ import csv, json, pathlib, re, shutil, subprocess, sys, time
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 READABLE = {".md", ".markdown", ".txt", ".docx", ".odt", ".rtf", ".html", ".htm", ".pdf"}
+GOOGLE_FILES = {".gdoc", ".gsheet", ".gslides"}   # how Drive shows its own files to Colab
+ORDER_FILE = "reading order.txt"
+MAIN_NAMES = ("index", "readme")
 
 
 class OutOfQuota(Exception):
@@ -121,15 +124,14 @@ class Project:
 
         Teaching order is the order of the file names (number them: "01 Cells.docx",
         "02 Membranes.pdf"). Files in a subfolder belong to a unit named after the
-        subfolder; subfolders are ordered by name too. A reading keeps its id
-        across re-imports, so the graph survives adding or renaming files only if
-        the file name is unchanged; ids are recorded in readings.tsv.
+        subfolder; subfolders are ordered by name too. Or give the order in
+        readings/reading order.txt (see reading_list), which lets readings keep
+        names they cannot change, such as one folder per reading with links
+        between folders. A reading keeps its id across re-imports as long as its
+        path inside readings/ is unchanged; ids are recorded in readings.tsv.
         """
         src = self.dir / "readings"
-        files = sorted([f for f in src.rglob("*") if f.is_file() and not f.name.startswith(".")],
-                       key=lambda f: [p.lower() for p in f.relative_to(src).parts])
-        skipped = [f for f in files if f.suffix.lower() not in READABLE]
-        files = [f for f in files if f.suffix.lower() in READABLE]
+        entries, notes = self.reading_list()
         idmap_f = self.dir / "readings.tsv"
         idmap = {}
         if idmap_f.exists():
@@ -138,7 +140,7 @@ class Project:
         used = set(idmap.values())
         n = 1
         rows, report = [], []
-        for f in files:
+        for unit, f in entries:
             rel = str(f.relative_to(src))
             if rel not in idmap:
                 while f"m{n:02d}" in used:
@@ -146,9 +148,8 @@ class Project:
                 idmap[rel] = f"m{n:02d}"
                 used.add(idmap[rel])
             mid = idmap[rel]
-            unit = f.relative_to(src).parts[0] if len(f.relative_to(src).parts) > 1 else ""
-            title = re.sub(r"^\s*\d+[\s._-]*", "", f.stem).strip() or f.stem
             text, warn = to_markdown(f)
+            title = reading_title(f)
             body = f'---\ntitle: "{title.replace(chr(34), chr(39))}"\n---\n\n{text.strip()}\n'
             (self.dir / "clean" / f"{mid}.md").write_text(body)
             words = len(text.split())
@@ -165,13 +166,89 @@ class Project:
             fh.write("id\tfile\n")
             for rel, mid in sorted(idmap.items(), key=lambda kv: kv[1]):
                 fh.write(f"{mid}\t{rel}\n")
-        for mid, title, words, warn in report:
+        unit = None
+        for (u, _), (mid, title, words, warn) in zip(entries, report):
+            if u != unit and (u or unit):
+                print(f"  {u or '(no unit)'}")
+            unit = u
             print(f"  {mid}  {words:6} words  {title}" + (f"   <- {warn}" if warn else ""))
-        for f in skipped:
-            print(f"  skipped {f.name}: not a format this kit reads "
-                  "(save Google Docs as .docx or .md first)")
-        print(f"{len(rows)} readings, in this teaching order.")
+        for line in notes:
+            print(line)
+        if rows:
+            print(f"{len(rows)} readings, in this teaching order. "
+                  "If the order is wrong, rename the files or use 'reading order.txt'.")
+        else:
+            print(f"No readings found in {src}. Put your files there "
+                  "(or tick the upload box) and run this step again.")
         return report
+
+    def reading_list(self):
+        """[(unit, file)] in teaching order, and notes for the person.
+
+        With readings/reading order.txt: one reading per line, as a path inside
+        readings/ (a file, or a folder holding one reading: its index.md,
+        README.md or only readable file); a line starting with # starts a unit
+        named by the rest of the line; blank lines are ignored. Readable files
+        not on the list are left out. Without it: every readable file, ordered
+        by path; a top-level folder with several readings is a unit.
+        """
+        src = self.dir / "readings"
+        files = sorted([f for f in src.rglob("*") if f.is_file() and not f.name.startswith(".")],
+                       key=lambda f: [p.lower() for p in f.relative_to(src).parts])
+        lst = src / ORDER_FILE
+        notes, entries = [], []
+        if lst.exists():
+            unit = ""
+            for raw in lst.read_text(errors="replace").splitlines():
+                line = raw.strip().strip("/")
+                if not line:
+                    continue
+                if raw.lstrip().startswith("#"):
+                    unit = raw.strip().lstrip("#").strip()
+                    continue
+                f = src / line
+                if f.is_dir():
+                    f, why = main_file(f)
+                    if f is None:
+                        notes.append(f"  '{line}' in {ORDER_FILE}: {why}")
+                        continue
+                elif not f.is_file():
+                    notes.append(f"  '{line}' in {ORDER_FILE}: not found in readings/")
+                    continue
+                elif f.suffix.lower() not in READABLE:
+                    notes.append(f"  '{line}' in {ORDER_FILE}: not a format this kit reads")
+                    continue
+                entries.append((unit, f))
+            listed = {f for _, f in entries}
+            left = [f for f in files if f.suffix.lower() in READABLE and f not in listed
+                    and f != lst]
+            if left:
+                names = ", ".join(str(f.relative_to(src)) for f in left[:5])
+                notes.append(f"  {len(left)} readable files are not in {ORDER_FILE} and were "
+                             f"left out: {names}{', ...' if len(left) > 5 else ''}")
+        else:
+            readable = [f for f in files if f.suffix.lower() in READABLE]
+            per_top = {}
+            for f in readable:
+                parts = f.relative_to(src).parts
+                if len(parts) > 1:
+                    per_top[parts[0]] = per_top.get(parts[0], 0) + 1
+            for f in readable:
+                parts = f.relative_to(src).parts
+                # a top folder is a unit if it holds several readings; a folder
+                # holding one reading (index.md and its pictures) is that reading
+                unit = parts[0] if len(parts) > 1 and per_top[parts[0]] > 1 else ""
+                entries.append((unit, f))
+        gdocs = [f for f in files if f.suffix.lower() in GOOGLE_FILES]
+        for f in gdocs:
+            notes.append(f"  skipped {f.relative_to(src)}: a Google Doc, Sheet or Slides file. "
+                         "Open it, File > Download > Microsoft Word (or PDF), and put that file here.")
+        other = [f for f in files if f.suffix.lower() not in READABLE | GOOGLE_FILES]
+        if other:
+            exts = sorted({f.suffix.lower() or "(no extension)" for f in other})
+            notes.append(f"  ignored {len(other)} other files ({', '.join(exts[:8])}): "
+                         "pictures and the like are not read")
+        return entries, notes
 
     # ----------------------------------------------------------- the model
     def _send(self, packet, reply_path, ask, label):
@@ -196,7 +273,7 @@ class Project:
             out = self.run("extract.py", "prepare", quiet=True)
             m = re.search(r"packets/(\S+)\.md", out)
             if not m:
-                print("All readings have concepts.")
+                print(self.nothing_to_extract(done))
                 break
             mid = m.group(1)
             packet = self.g / "extract" / "packets" / f"{mid}.md"
@@ -243,17 +320,39 @@ class Project:
 
     def _audit(self, ask, redo):
         self.run("edge_audit.py", "prepare", quiet=True)
-        for p in sorted((self.g / "audit" / "packets").glob("*.md")):
-            r = self.g / "audit" / "findings" / f"{p.stem}.txt"
-            if redo or not (r.exists() or r.with_suffix(".tsv").exists()):
-                self._send(p, r, ask, f"{p.stem} review")
+        if not self._ask_all("packets", "findings", "kind", "review", ask, redo):
+            return
         self.run("edge_audit.py", "verify")
         self.run("edge_audit.py", "grade-prepare", quiet=True)
-        for p in sorted((self.g / "audit" / "grade-packets").glob("*.md")):
-            r = self.g / "audit" / "grades" / f"{p.stem}.txt"
-            if redo or not (r.exists() or r.with_suffix(".tsv").exists()):
-                self._send(p, r, ask, f"{p.stem} grading")
+        if not self._ask_all("grade-packets", "grades", "ref", "grading", ask, redo):
+            return
         self.audit_finish()
+
+    def _ask_all(self, packets, replies, first, label, ask, redo):
+        """Send every packet without a usable reply; ask again once if a reply
+        has no table. False (after saying so) if any reply is still unusable."""
+        bad = []
+        for p in sorted((self.g / "audit" / packets).glob("*.md")):
+            r = self.g / "audit" / replies / f"{p.stem}.txt"
+            if not redo and (r.exists() or r.with_suffix(".tsv").exists()):
+                continue
+            for attempt in (1, 2):
+                self._send(p, r, ask, f"{p.stem} {label}")
+                if has_table(r, first):
+                    break
+                keep = r.with_name(f"{p.stem}.unusable-{attempt}")
+                r.replace(keep)
+                print(f"  {p.stem}: the reply had no table (kept as {keep.name})"
+                      + ("; asking again" if attempt == 1 else ""))
+            else:
+                bad.append(p.stem)
+        if bad:
+            print(f"\nStopped before going on: the {label} replies for {', '.join(bad)} "
+                  "had no usable table, twice. Everything else is saved. Run this box "
+                  "again to ask once more for just those readings (or try another MODEL), "
+                  "or do them with the By hand box.")
+            return False
+        return True
 
     def audit_finish(self):
         """Apply the grades, prune implied edges, scan for forward references."""
@@ -264,6 +363,22 @@ class Project:
         self.run("edge_audit.py", "grade-apply", quiet=True)  # refresh alerts.md
 
     # ------------------------------------------- manual round trips (Gemini app)
+    def nothing_to_extract(self, done_now=0):
+        """Why there is no next reading to extract, in words for the person."""
+        import courselib
+        n = len(courselib.modules(self.dir)) if (self.dir / "modules.tsv").exists() else 0
+        if n == 0:
+            return ("There are no readings yet: run Step 2 first, and check that it "
+                    "lists your readings.")
+        rows = courselib.tsv(self.g / "concepts.tsv", None)
+        if done_now:
+            return (f"Done: all {n} readings have concepts ({len(rows)} concepts). "
+                    "Go on to 'Look at the concepts found so far'.")
+        return (f"All {n} readings already have concepts ({len(rows)} concepts), so there "
+                "is nothing left to do in Step 3. If you ran the Automatic box, it did "
+                "them all; the By hand boxes are the other way of doing the same thing. "
+                "Go on to 'Look at the concepts found so far'.")
+
     def next_extract_packet(self):
         """Prepare the next reading's extraction packet; (id, path) or None."""
         out = self.run("extract.py", "prepare", quiet=True)
@@ -311,7 +426,13 @@ class Project:
             if not m:
                 print(f"  {name}: no reading id in the file name; rename it, e.g. m03.txt")
                 continue
-            (rp / f"{m.group(1)}.txt").write_bytes(data)
+            dest = rp / f"{m.group(1)}.txt"
+            dest.write_bytes(data)
+            if not has_table(dest, "kind" if stage == "review" else "ref"):
+                dest.replace(dest.with_name(f"{m.group(1)}.unusable"))
+                print(f"  {name}: no table in this answer, so it was not used. Ask Gemini "
+                      "again for that packet (a new chat) and bring back the new answer.")
+                continue
             print(f"  {name} -> {stage} reply for {m.group(1)}")
         if stage == "review":
             self.run("edge_audit.py", "verify")
@@ -339,6 +460,50 @@ class Project:
         shutil.rmtree(tmp)
         print(f"Sources zipped to {z}")
         return pathlib.Path(z)
+
+
+def has_table(path, first):
+    """Whether a saved reply holds the table the scripts read."""
+    import courselib
+    try:
+        courselib.read_table(path, first)
+        return True
+    except ValueError:
+        return False
+
+
+def main_file(folder):
+    """(file, None) for the one reading in a folder, or (None, why)."""
+    files = sorted(f for f in folder.iterdir()
+                   if f.is_file() and f.suffix.lower() in READABLE and not f.name.startswith("."))
+    if len(files) == 1:
+        return files[0], None
+    for name in MAIN_NAMES:
+        for f in files:
+            if f.stem.lower() == name:
+                return f, None
+    if not files:
+        return None, "no readable file in this folder"
+    return None, ("several readable files in this folder; "
+                  "list the one you mean, as folder/file")
+
+
+def reading_title(f):
+    """A Markdown file's front-matter title or first heading, else the file name
+    without its leading number (for index.md and the like, the folder's name)."""
+    if f.suffix.lower() in (".md", ".markdown"):
+        head = f.read_text(errors="replace")[:4000]
+        m = re.match(r"---\n(.*?)\n---\n", head, re.S)
+        if m:
+            t = re.search(r"^title:\s*(.+?)\s*$", m.group(1), re.M)
+            if t:
+                return t.group(1).strip("\"'")
+        if f.stem.lower() in MAIN_NAMES:
+            h = re.search(r"^#\s+(.+?)\s*#*\s*$", head, re.M)
+            if h:
+                return h.group(1)
+    stem = f.parent.name if f.stem.lower() in MAIN_NAMES else f.stem
+    return re.sub(r"^\s*\d+[\s._-]*", "", stem).strip() or stem
 
 
 def to_markdown(f):
