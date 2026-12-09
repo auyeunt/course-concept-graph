@@ -62,7 +62,9 @@ whole pipeline in Google Colab through `scripts/kit.py`, using Colab's built-in
 Gemini or packets carried to the Gemini app by hand, and
 `guide/faculty-guide.md` explains it for faculty. A course without Canvas or a
 module repo uses readings files instead: `kit.import_readings` writes
-`clean/mNN.md` and `modules.tsv` from `readings/` in file-name order, and
+`clean/mNN.md` and `modules.tsv` from `readings/` in file-name order (or in
+the order of `readings/reading order.txt`, for readings that cannot be renamed,
+such as one folder per module with links between them), and
 `course.json` carries `unit_label` and `order_source` for the wording. Change
 behaviour in the scripts and prompts, never only in the notebook.
 
