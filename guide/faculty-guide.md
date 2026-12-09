@@ -64,47 +64,76 @@ An AI model does the reading; small programs check everything it says.
 Open the notebook from the kit's page,
 [github.com/auyeunt/course-concept-graph](https://github.com/auyeunt/course-concept-graph)
 ("Open the notebook in Google Colab"), signed in with your college Google
-account. Each step is a box with a ▶ button. Run them in order. Your work is
+account. Each step is a box with a ▶ button at its top left. Run them in
+order, and wait for each to finish (the ▶ spins while it runs). Your work is
 saved in Google Drive, in My Drive › Concept graph › *your course*, so you can
 stop after any step and continue another day: run Step 1 again first, then
 carry on.
 
 ### Step 1: set up
 
-Type a short course name and press ▶. Two questions come up the first time:
+Type a short course name and press the ▶ at the top left of the box. Two
+questions come up the first time:
 
 - "Warning: This notebook was not authored by Google." Colab says this about
   every notebook that comes from GitHub. Choose **Run anyway**. (The code is
   public in the kit's repository if you or your IT staff want to read it.)
-- Permission to use your Google Drive. Allow it: this is how your work is
-  saved between sessions.
+- Permission to use your Google Drive. Choose **Connect to Google Drive**, then
+  your account, allow every access it asks for, and **Continue**: this is how
+  your work is saved between sessions.
 
-The step prints the folder it made. You do not need Colab's "Copy to Drive":
+Wait until the box prints "Put your readings in: …" before going on. That line
+names the folder it made. You do not need Colab's "Copy to Drive":
 your work is saved in the course folder, and the notebook itself is always
 opened fresh from the kit's page.
 
 ### Step 2: add your readings
 
-Put the files in the `readings` folder inside your course folder (or tick the
-upload box and choose them from your computer), then press ▶.
+Two choices, each either/or.
 
-- **Name the files in teaching order**: `01 Introduction.docx`,
-  `02 Cells.pdf`, and so on. The kit takes the order from the names.
-- To group readings into units, put each unit in a subfolder named in order
-  (`01 Foundations`, `02 Applications`).
-- For a Google Doc, download it as Word first (File › Download).
+How to get the files in (one way is enough): **either** upload them to the
+`readings` folder inside your course folder in Google Drive (New › File upload
+or New › Folder upload), **or** tick the upload box in Step 2 and choose them
+from your computer (files only, not folders). Then press ▶.
+
+How to give the teaching order (one or the other, not both: once the list
+file exists, file names and subfolders no longer set the order):
+
+- **Either by file name.** Name the files in teaching order: `01
+  Introduction.docx`, `02 Cells.pdf`, and so on. To group readings into units,
+  put each unit in a subfolder named in order (`01 Foundations`,
+  `02 Applications`).
+- **Or by a list**, if you cannot rename your readings (for example, each
+  reading is a folder holding an `index.md` and its pictures, and the readings
+  link to each other by folder name). Upload them as they are, and add a
+  plain-text file `reading order.txt` to the readings folder: one reading per
+  line in teaching order, by folder or file name, and `# Unit name` lines to
+  start units. Only the listed readings are used.
+
+Either way:
+
+- For a Google Doc, download it as Word first (File › Download). Google
+  Drive can also turn Word and text files into Google Docs as you upload them,
+  and the kit cannot read those. To stop it, before uploading: Google Drive,
+  gear icon › Settings › General › Uploads, untick "Convert uploads to Google
+  Docs editor format". Step 2 names any Google Doc it finds.
+- A Markdown reading is titled from its `title:` line or first heading; any
+  other reading from its file name.
 - The step prints each reading with its id (m01, m02, …) and word count. A
   warning such as "very little text" usually means a scanned PDF or a slide
   deck: replace it with a text version.
 
-You can add or rename readings later and run this step again. A reading keeps
-its id as long as its file name stays the same.
+Check the printed list: these are your readings, in the order the kit will
+use. You can add or rename readings later and run this step again. A reading
+keeps its id as long as its file name stays the same.
 
 ### Step 3: find the concepts
 
-Choose **Automatic** (Colab's built-in Gemini does every reading in a row) or
-**By hand** (you take each reading's packet to the Gemini app yourself; see
-"Automatic or by hand?" below). Either way the readings are done in teaching
+Either/or, not both: **either A, Automatic** (Colab's built-in Gemini does
+every reading in a row) **or B, By hand** (you take each reading's packet to the
+Gemini app yourself; see "Automatic or by hand?" below). The boxes are labelled
+A and B. After the Automatic box, every reading has its concepts and the By hand
+boxes have nothing left to do. Either way the readings are done in teaching
 order, because each one is read with the list of concepts found so far.
 
 For each reading the step reports how many concepts, connections and
@@ -128,7 +157,8 @@ To edit, open the Files panel (folder icon on the left), go to
 
 ### Step 4: check and weigh the connections
 
-Again automatic or by hand. Three things happen:
+Again either/or, not both: **either A, Automatic** **or B, By hand** (two
+rounds of packets, review then grade, then finish). Three things happen:
 
 1. **A second reading** of each text, looking only for connections the first
    pass missed, and for any use of an idea the course teaches later.
@@ -295,15 +325,22 @@ when it runs out. Everything finished so far is kept: run the step again later
 and it carries on. A 20-reading course needs about 60 packets in all (three per
 reading), so plan to spread the automatic run over a day, or do part by hand.
 
-A reasonable plan: run everything automatically, then redo by hand the
-readings whose results look thin (few connections, or a concept list that
-misses something you know is there).
+A and B are either/or for each reading: a reading done one way is not done
+again the other way. You can switch partway, though. If the allowance runs out,
+finish by hand: in Step 3 the by-hand boxes take the next reading not yet
+done, and in Step 4 they give packets only for the readings without an answer.
+In Step 3 you can also plan the switch, since both ways take readings in
+teaching order: set HOW_MANY in the automatic box to stop just before a
+reading you want to do by hand.
 
 ## When something goes wrong
 
-- **"Reply had no usable table".** The model answered without the table. The
-  automatic mode asks once more by itself; by hand, start a new Gemini chat and
-  send the packet again.
+- **"The reply had no table".** The model answered without the table (Markdown
+  tables are accepted too). The automatic mode asks once more by itself; if the
+  second answer has none either, Step 4 stops and names the reading: run the
+  box again (only that reading is asked again), or try another model. By hand,
+  start a new Gemini chat and send the packet again. Unusable answers are kept
+  as `m03.unusable-1` and so on, so you can see what the model said.
 - **Rejected rows.** A claim whose quote is not in the reading, or that points
   to a later reading, is left out and reported. A few per reading are normal.
 - **Model or quota errors.** The automatic mode waits and retries. If it keeps
