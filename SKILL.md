@@ -405,7 +405,9 @@ rules from the CISP 310 tests:
   with a wrap-up question.
 - *AI in coursework*: leave policy to the syllabus and the professor, respect
   students who avoid AI, and answer trust, tool-choice and job questions from
-  the literacy reading.
+  the literacy reading; "why do I need this course?" goes to its section on
+  what coursework builds (added 2026-12-21), tied to the skill the current
+  work practices.
 
 The answer explanation lives in the instructions because retrieval follows the
 question's words: in testing (CISP 310, 2026-11-19), "What is the L flag? Just
@@ -427,9 +429,12 @@ that on the way back up the reading stack it twice stated an answer the
 student had not yet given (`results-2026-12-06-kit.md`).
 `sources/AI literacy for higher ed students.md` is module 0463 of
 `auyeunt/modules` with a short header; refresh it from
-`~/modules/0463/index.md` when that module changes (last: f6355bd,
-2026-12-04, which added the trust, classwork-policy, employer and
-chatbot-versus-notebook sections the new rules rely on).
+`~/modules/0463/index.md` when that module changes (last: 511d0b3,
+2026-12-21, which added "What coursework builds, regardless of the subject":
+reading, reasoning, communicating and self-management skills, each as practiced
+in a course, used at work, and seen when missing, tied to supervising AI; the
+earlier f6355bd added the trust, classwork-policy, employer and
+chatbot-versus-notebook sections).
 
 Cards are written for a retriever, not a reader: each one restates its module,
 definition, direct prerequisites (with the edge note as "Why"), direct
