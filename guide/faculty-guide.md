@@ -218,7 +218,9 @@ The step downloads a zip and prints a set of tutor instructions. Besides the
 concept map and your readings, the zip holds one more reading, "AI literacy for
 higher ed students" (module 0463 of the author's open modules, included under
 the kit's license). It explains why getting answers from AI undercuts learning,
-what employers now expect of people who work with AI, how to ask an AI for help
+what employers now expect of people who work with AI, which skills coursework
+builds whatever the subject (and how each shows at work, and when it is
+missing), how to ask an AI for help
 in ways that build skills, whether to trust what an AI says, where AI use in
 coursework crosses the line, and why a notebook built on the readings suits
 studying better than a general chatbot. It is not course content; it is there
@@ -282,7 +284,9 @@ Instructions that made the biggest difference in our tests:
   does not decide: it points to your syllabus and to you, so say what your
   policy is there. A student who avoids AI for ethical, environmental or
   learning reasons is taken seriously, not talked round. Questions about trust,
-  which tool to use, and jobs are answered from the AI literacy reading.
+  which tool to use, and jobs are answered from the AI literacy reading, and so
+  is "why do I need this course?": the tutor points to the skill the student's
+  current work practices rather than listing them all.
 
   In five scripted conversations per revision these rules were followed, with
   one exception that still comes and goes: on a pasted homework problem the
